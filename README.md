@@ -21,20 +21,22 @@ pip install -r requirements.txt
 ### Train
 
 ```bash
-python scripts/run_training.py [--channel TDL-A] [--epochs 100] [--seed 42]
+python scripts/run_training.py [--arch fc|cnn] [--channel TDL-A] [--mixed-tdl] [--epochs 100] [--seed 42]
 ```
 
-Generates 50k training pairs, trains the FC network, and saves:
-- `results/checkpoints/best_model.pt`
-- `results/figures/training_curves.png`
+Generates 50k training pairs, trains the selected network (`fc` by default), and saves:
+- `results/checkpoints/best_model_<arch>.pt` (e.g. `best_model_fc.pt`)
+- `results/figures/training_curves_<arch>.png`
 
 ### Evaluate
 
 ```bash
-python scripts/run_evaluation.py [--checkpoint results/checkpoints/best_model.pt] [--channel TDL-A]
+python scripts/run_evaluation.py [--fc-checkpoint results/checkpoints/best_model_fc.pt] \
+    [--cnn-checkpoint results/checkpoints/best_model_cnn.pt] \
+    [--channel TDL-A] [--mismatch-profile TDL-B] [--seed 42]
 ```
 
-Evaluates LS, MMSE, and NN estimators across SNR range and saves all figures to `results/figures/`.
+Evaluates LS (linear and DFT), MMSE (oracle and mismatched) and the NN estimators across the SNR range and saves all figures to `results/figures/`. A missing checkpoint just skips that NN.
 
 ### Tests
 
@@ -66,9 +68,11 @@ python -m pytest tests/ -v
 |---|---|
 | `nmse_vs_snr.png` | NMSE (dB) vs SNR for LS, MMSE, NN |
 | `ber_vs_snr.png` | BER vs SNR with perfect CSI bound |
-| `training_curves.png` | Train/val MSE loss per epoch |
+| `training_curves_<arch>.png` | Train/val MSE loss per epoch |
 | `channel_realization.png` | |H(f)| estimation at SNR=10 dB |
+| `mismatched_mmse.png` | Oracle vs mismatched-profile MMSE vs NN |
 | `nmse_vs_snr_tdl_comparison.png` | NN NMSE across TDL-A/B/C |
+| `nmse_vs_pilot_density.png` | NMSE vs number of pilots at SNR=10 dB |
 
 ---
 
